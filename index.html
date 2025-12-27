@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>مدیریت برنامه‌های مشترک</title>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <style>
+    body { font-family: sans-serif; background:#f5f5f5; padding:20px; }
+    h1 { text-align:center; }
+    form { background:#fff; padding:15px; border-radius:8px; margin-bottom:20px; }
+    input, button { padding:8px; margin:5px 0; width:100%; }
+    ul { list-style:none; padding:0; }
+    li { background:#fff; margin-bottom:8px; padding:10px; border-radius:6px; display:flex; justify-content:space-between; align-items:center; }
+    .done { text-decoration: line-through; color:gray; }
+  </style>
+</head>
+<body><h1>📅 برنامه‌های اجرای مشترک</h1><form id="eventForm">
+  <input type="text" id="title" placeholder="عنوان برنامه" required />
+  <input type="text" id="date" placeholder="تاریخ / ساعت" required />
+  <button type="submit">➕ افزودن</button>
+</form><ul id="eventList"></ul><script>
+  // 🔥 اطلاعات Firebase خودت اینجا جایگذاری شده
+  const firebaseConfig = {
+    apiKey: "AIzaSyBFMub9ZSJCcOiijhX0NrNQ3CWLGksTOS0",
+    authDomain: "programs-8534e.firebaseapp.com",
+    databaseURL: "https://programs-8534e-default-rtdb.firebaseio.com",
+    projectId: "programs-8534e"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+  const ref = db.ref('events');
+
+  const form = document.getElementById('eventForm');
+  const list = document.getElementById('eventList');
+
+  ref.on('value', snapshot => {
+    const data = snapshot.val() || {};
+    list.innerHTML = '';
+    Object.keys(data).forEach(id => {
+      const e = data[id];
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <div>
+          <input type="checkbox" ${e.done ? 'checked' : ''} onchange="toggle('${id}', ${e.done})" />
+          <span class="${e.done ? 'done' : ''}">${e.title} - ${e.date}</span>
+        </div>
+        <button onclick="removeEvent('${id}')">❌</button>
+      `;
+      list.appendChild(li);
+    });
+  });
+
+  form.onsubmit = e => {
+    e.preventDefault();
+    ref.push({ title: title.value, date: date.value, done: false });
+    form.reset();
+  };
+
+  window.removeEvent = id => ref.child(id).remove();
+  window.toggle = (id, done) => ref.child(id).update({ done: !done });
+</script></body>
+</html>
